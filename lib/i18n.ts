@@ -761,6 +761,8 @@ export function getLocale(): Locale {
 export function setLocale(locale: Locale): void {
   if (typeof window !== "undefined") {
     localStorage.setItem("locale", locale)
+    // Mirror to a cookie so the server can localize page metadata
+    document.cookie = `locale=${locale}; path=/; max-age=31536000; samesite=lax`
   }
 }
 
