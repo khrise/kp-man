@@ -5,6 +5,8 @@ import { join } from "node:path"
 import { headers } from "next/headers"
 import { getConfigValue } from "@/lib/config-service"
 import { generateMetadata } from "@/app/layout"
+import { buildMetadata } from "@/lib/server/page-metadata"
+import { generateMetadata as generateAdminMetadata } from "@/app/admin/layout"
 
 jest.mock("next/headers", () => ({ headers: jest.fn() }))
 jest.mock("next/font/google", () => ({
@@ -48,12 +50,12 @@ describe("root page metadata", () => {
       url: `${origin}/icons/social-preview.png`,
       width: 1200,
       height: 630,
-      alt: "Tennis Club Management",
+      alt: "Tennis Club – Spieltagsplanung",
     }
 
     expect(metadata.metadataBase?.origin).toBe(origin)
-    expect(metadata.title).toBe("Tennis Club Management")
-    expect(metadata.description).toBe("Manage your tennis club seasons, teams, and players")
+    expect(metadata.title).toBe("Tennis Club – Spieltagsplanung")
+    expect(metadata.description).toBe("Spieltage, Mannschaften und Aufstellungen des Tennis Club: Termine ansehen und die eigene Verfügbarkeit melden.")
     expect(metadata.openGraph).toEqual({
       title: metadata.title,
       description: metadata.description,
@@ -72,8 +74,31 @@ describe("root page metadata", () => {
       apple: { url: "/icons/apple-touch-icon.png", sizes: "180x180" },
     })
     expect(metadata.other).toEqual({
-      "apple-mobile-web-app-title": "Tennis Club Management",
+      "apple-mobile-web-app-title": "Tennis Club – Spieltagsplanung",
     })
+  })
+
+  it.each([
+    ["public", { cookie: "locale=en" }, "Tennis Club – Tie Planning"],
+    ["public", { "accept-language": "en-US,en;q=0.9" }, "Tennis Club – Tie Planning"],
+    ["public", { cookie: "x=1; locale=de", "accept-language": "en" }, "Tennis Club – Spieltagsplanung"],
+    ["admin", { cookie: "locale=en" }, "Tennis Club – Administration"],
+    ["admin", {}, "Tennis Club – Verwaltung"],
+  ] as const)("localizes %s metadata for %j", async (area, values, title) => {
+    mockHeaders.mockResolvedValue(new Headers({ host: "club.example", ...values }))
+    const metadata = area === "admin" ? await generateAdminMetadata() : await generateMetadata()
+    expect(metadata.title).toBe(title)
+    expect(metadata.openGraph?.title).toBe(title)
+  })
+
+  it.each([
+    [{}, "Tennis Club – Spieltagsplanung Saison 2026"],
+    [{ cookie: "locale=en" }, "Tennis Club – Tie Planning Saison 2026"],
+  ])("appends the season name for %j", async (values, title) => {
+    mockHeaders.mockResolvedValue(new Headers({ host: "club.example", ...values }))
+    const metadata = await buildMetadata("public", "Saison 2026")
+    expect(metadata.title).toBe(title)
+    expect(metadata.openGraph?.title).toBe(title)
   })
 
   it("does not reuse another domain's metadata on successive requests", async () => {
