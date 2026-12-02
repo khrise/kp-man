@@ -5,6 +5,7 @@ import { join } from "node:path"
 import { headers } from "next/headers"
 import { getConfigValue } from "@/lib/config-service"
 import { generateMetadata } from "@/app/layout"
+import { buildMetadata } from "@/lib/server/page-metadata"
 import { generateMetadata as generateAdminMetadata } from "@/app/admin/layout"
 
 jest.mock("next/headers", () => ({ headers: jest.fn() }))
@@ -86,6 +87,16 @@ describe("root page metadata", () => {
   ] as const)("localizes %s metadata for %j", async (area, values, title) => {
     mockHeaders.mockResolvedValue(new Headers({ host: "club.example", ...values }))
     const metadata = area === "admin" ? await generateAdminMetadata() : await generateMetadata()
+    expect(metadata.title).toBe(title)
+    expect(metadata.openGraph?.title).toBe(title)
+  })
+
+  it.each([
+    [{}, "Spieltagsplanung Saison 2026"],
+    [{ cookie: "locale=en" }, "Tie Planning Saison 2026"],
+  ])("appends the season name for %j", async (values, title) => {
+    mockHeaders.mockResolvedValue(new Headers({ host: "club.example", ...values }))
+    const metadata = await buildMetadata("public", "Saison 2026")
     expect(metadata.title).toBe(title)
     expect(metadata.openGraph?.title).toBe(title)
   })

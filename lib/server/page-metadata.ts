@@ -12,7 +12,7 @@ export function resolveLocale(requestHeaders: Headers): Locale {
   return preferred === "en" ? "en" : "de"
 }
 
-function texts(area: MetadataArea, locale: Locale, clubName: string) {
+function texts(area: MetadataArea, locale: Locale, clubName: string, seasonName?: string) {
   if (area === "admin") {
     return locale === "en"
       ? {
@@ -26,21 +26,21 @@ function texts(area: MetadataArea, locale: Locale, clubName: string) {
   }
   return locale === "en"
     ? {
-        title: "Tie Planning",
+        title: seasonName ? `Tie Planning ${seasonName}` : "Tie Planning",
         description: `Upcoming and past ties, teams and lineups for ${clubName}. Check dates and locations and give your availability.`,
       }
     : {
-        title: "Spieltagsplanung",
+        title: seasonName ? `Spieltagsplanung ${seasonName}` : "Spieltagsplanung",
         description: `Spieltage, Mannschaften und Aufstellungen des ${clubName}: Termine ansehen und die eigene Verfügbarkeit melden.`,
       }
 }
 
-export async function buildMetadata(area: MetadataArea): Promise<Metadata> {
+export async function buildMetadata(area: MetadataArea, seasonName?: string): Promise<Metadata> {
   const [clubName, requestHeaders] = await Promise.all([
     getConfigValue("clubName"),
     headers(),
   ])
-  const { title, description } = texts(area, resolveLocale(requestHeaders), clubName)
+  const { title, description } = texts(area, resolveLocale(requestHeaders), clubName, seasonName)
   // Proxies must overwrite forwarded headers with the public request origin.
   const host = (requestHeaders.get("x-forwarded-host") ?? requestHeaders.get("host"))
     ?.split(",")[0].trim()
