@@ -26,11 +26,11 @@ function texts(area: MetadataArea, locale: Locale, clubName: string, seasonName?
   }
   return locale === "en"
     ? {
-        title: seasonName ? `Tie Planning ${seasonName}` : "Tie Planning",
+        title: seasonName ? `${clubName} – Tie Planning ${seasonName}` : `${clubName} – Tie Planning`,
         description: `Upcoming and past ties, teams and lineups for ${clubName}. Check dates and locations and give your availability.`,
       }
     : {
-        title: seasonName ? `Spieltagsplanung ${seasonName}` : "Spieltagsplanung",
+        title: seasonName ? `${clubName} – Spieltagsplanung ${seasonName}` : `${clubName} – Spieltagsplanung`,
         description: `Spieltage, Mannschaften und Aufstellungen des ${clubName}: Termine ansehen und die eigene Verfügbarkeit melden.`,
       }
 }
