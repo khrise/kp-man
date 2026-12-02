@@ -49,11 +49,11 @@ describe("root page metadata", () => {
       url: `${origin}/icons/social-preview.png`,
       width: 1200,
       height: 630,
-      alt: "Tennis Club – Spieltage & Mannschaften",
+      alt: "Spieltagsplanung",
     }
 
     expect(metadata.metadataBase?.origin).toBe(origin)
-    expect(metadata.title).toBe("Tennis Club – Spieltage & Mannschaften")
+    expect(metadata.title).toBe("Spieltagsplanung")
     expect(metadata.description).toBe("Spieltage, Mannschaften und Aufstellungen des Tennis Club: Termine ansehen und die eigene Verfügbarkeit melden.")
     expect(metadata.openGraph).toEqual({
       title: metadata.title,
@@ -73,14 +73,14 @@ describe("root page metadata", () => {
       apple: { url: "/icons/apple-touch-icon.png", sizes: "180x180" },
     })
     expect(metadata.other).toEqual({
-      "apple-mobile-web-app-title": "Tennis Club – Spieltage & Mannschaften",
+      "apple-mobile-web-app-title": "Spieltagsplanung",
     })
   })
 
   it.each([
-    ["public", { cookie: "locale=en" }, "Tennis Club – Ties & Teams"],
-    ["public", { "accept-language": "en-US,en;q=0.9" }, "Tennis Club – Ties & Teams"],
-    ["public", { cookie: "x=1; locale=de", "accept-language": "en" }, "Tennis Club – Spieltage & Mannschaften"],
+    ["public", { cookie: "locale=en" }, "Tie Planning"],
+    ["public", { "accept-language": "en-US,en;q=0.9" }, "Tie Planning"],
+    ["public", { cookie: "x=1; locale=de", "accept-language": "en" }, "Spieltagsplanung"],
     ["admin", { cookie: "locale=en" }, "Tennis Club – Administration"],
     ["admin", {}, "Tennis Club – Verwaltung"],
   ] as const)("localizes %s metadata for %j", async (area, values, title) => {
